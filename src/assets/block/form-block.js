@@ -62,7 +62,17 @@
             });
         }
 
-        submit.on('start', function () {
+        // Ответа ещё нет. Повторную отправку общий скрипт обрывает сам, но сообщает об этом как о сбое связи, поэтому сюда она доходить не должна.
+        var busy = false;
+        form.addEventListener('submit', function (e) {
+            if (busy) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+        // Именно эта отправка уходит на сервер: защита к этому времени уже дождалась метки. Событие start здесь не годится: сразу после ответа его не бывает.
+        $(form).on('submit', function () {
+            busy = true;
             say('', '');
             // Обычные всплывающие сообщения здесь лишние: ответ стоит в самой форме.
             submit.AjaxQueryHandler.set('allowResponseSuccessMessage', false);
@@ -70,10 +80,12 @@
             submit.AjaxQueryHandler.set('ajaxExecuteErrorAllowMessage', false);
         });
         submit.on('success', function (e, response) {
+            busy = false;
             clear();
             say(response.message, '');
         });
         submit.on('error', function (e, response) {
+            busy = false;
             // Без data — не ответ сервера, а сбой связи: его текст написан для разработчика.
             say('', response.data === undefined ? failed.getAttribute('data-offline') : [response.message].concat(unplaced(response.data)).join('. '));
             var wrong = form.querySelector('[aria-invalid="true"]');
