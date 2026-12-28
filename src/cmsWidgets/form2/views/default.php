@@ -29,6 +29,16 @@ $modelHasRelatedProperties = $widget->modelForm->createModelFormSend();
                     $('input, textarea', ActiveFormAjaxSubmit.jForm).each(function(value, key)
                     {
                         var name = $(this).attr('name');
+                        var boxes = name ? $(this.form.elements[name]).filter('[type=checkbox], [type=radio]') : $();
+                        if (boxes.length || this.type == 'checkbox' || this.type == 'radio')
+                        {
+                            // У них value — сам ответ, а не то, что ввёл посетитель: стереть его нельзя, снимается только отметка.
+                            if (name && this.type != 'hidden')
+                            {
+                                this.checked = this.defaultChecked;
+                            }
+                            return;
+                        }
                         if (name != '_csrf' && name != 'sx-model-value' && name != 'sx-model')
                         {
                             $(this).val('');
