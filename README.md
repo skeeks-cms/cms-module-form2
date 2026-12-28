@@ -73,6 +73,24 @@ repeats nothing by itself; a repeat by the visitor with the same stamp returns
 may be missed, never doubled.
 
 
+A form in a block of a site
+-------
+With `skeeks/cms-site-blocks` (the version with `HtmlSourceInterface`) a page may contain
+
+```html
+<sx-block type="form" form="callback" button="Send">fallback text</sx-block>
+```
+
+`blocks\FormSource` renders the same `FormWidget` with its own template `views/block.php`: messages inside the form
+(`role=status`, `role=alert`), `form.reset()` after a submission, own ids of the fields (`widgets\BlockFormField`), no
+Bootstrap Alert. The sending, the protection and `form2Conversion` are the same for every form. Without the blocks package
+nobody loads this class. `[sx]w=form&form_code=callback[/sx]` and all other templates work as before.
+
+On a page with drafts (`params['siteBlocks']['preview']`) `ActiveFormConstructForm` switches off every form of the
+constructor, whatever its template is: the submit buttons are disabled, the reason stands next to them, the address of
+the submission is not in the page. A project template gets this by itself while it uses `ActiveFormConstructForm`.
+
+
 Protection of public forms
 -------
 A submission is never silently dropped. One that fails a check is saved with

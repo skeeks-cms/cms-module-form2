@@ -72,8 +72,48 @@ class ActiveFormConstructForm extends \skeeks\cms\base\widgets\ActiveForm
         echo Html::hiddenInput($protection->tokenField, '', ['data-form2-token' => '1']);
     }
 
+    /**
+     * Why nothing may be sent from this page: skeeks/cms-site-blocks shows a page with drafts and puts the reason into
+     * params['siteBlocks']['preview']. Empty on every ordinary page.
+     */
+    public static function offReason(): string
+    {
+        return (string)(\Yii::$app->params['siteBlocks']['preview'] ?? '');
+    }
+
+    /**
+     * The form of a preview: every submit button is off with the reason next to it, the address of the submission is
+     * not in the page, neither the ajax submit nor the protection is attached. The same for any template of a form.
+     */
+    protected function turnOff(string $reason): void
+    {
+        $content = ob_get_clean();
+        ob_start();
+        ob_implicit_flush(false);
+
+        $noteId = $this->id.'-off';
+        $content = preg_replace('~<button(?=[\s>])(?![^>]*\stype\s*=\s*["\']?(?:button|reset)\b)|<input(?=\s[^>]*\btype\s*=\s*["\']?(?:submit|image)\b)~i',
+            '$0 disabled aria-describedby="'.$noteId.'"', $content);
+        $note = Html::tag('p', Html::encode($reason), ['id' => $noteId, 'class' => 'sx-form2-off']);
+        // Right after the last of these buttons; a template without them gets the reason at the end of the form.
+        $at = strrpos($content, ' disabled aria-describedby="'.$noteId.'"');
+        $tag = $at === false ? '' : strtolower(substr($content, strrpos(substr($content, 0, $at), '<'), 7));
+        $end = $at === false ? false : ($tag === '<button' ? stripos($content, '</button>', $at) : strpos($content, '>', $at));
+        $end = $end === false ? strlen($content) : $end + ($tag === '<button' ? 9 : 1);
+        echo substr($content, 0, $end).$note.substr($content, $end);
+
+        $this->action = '';
+        $this->options['onsubmit'] = 'return false';
+        $this->enableClientScript = false;
+    }
+
     public function run()
     {
+        if ($reason = self::offReason()) {
+            $this->turnOff($reason);
+
+            return parent::run();
+        }
         $this->registerJs();
 
         // The protection belongs to this instance: its DOM id makes the registration unique, so two instances of one

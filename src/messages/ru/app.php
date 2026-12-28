@@ -77,6 +77,8 @@ return
     'Submitting form'                                           => 'Отправка формы',
     'Submitted by'                                              => 'Отправил пользователь',
     'Submit'                                                    => 'Отправить',
+    'The form is sent only with JavaScript enabled.'            => 'Форма отправляется только с включённым JavaScript.',
+    'The form was not sent. Check the connection and try again.' => 'Форма не отправлена. Проверьте связь и попробуйте ещё раз.',
     'Successfully sent'                                         => 'Успешно отправлена',
     'You can specify multiple Email addresses (separated by commas), which will receive the notification and filling out this form.'                                    => 'Вы можете указать несколько Email адресов (через запятую), на которые будут приходить уведомления и заполнении этой формы.',
     'You can specify multiple phone numbers (separated by commas), which will come sms notification and filling out this form.'                                         => 'Вы можете указать несколько телефонных номеров (через запятую), на которые будут приходить sms уведомления и заполнении этой формы.',

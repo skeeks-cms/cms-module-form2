@@ -16,6 +16,9 @@
             "email": "semenov@skeeks.com"
         }
     ],
+    "conflict": {
+        "skeeks/cms-site-blocks": "<=1.2.0"
+    },
     "autoload": {
         "psr-4": {
             "skeeks\\modules\\cms\\form2\\": "src/"

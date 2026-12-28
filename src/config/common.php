@@ -38,4 +38,13 @@ return [
             ],
         ],
     ],
+
+    // Блок <sx-block type="form">. Без пакета skeeks/cms-site-blocks этот класс никто не загружает.
+    'params' => [
+        'siteBlocks' => [
+            'sources' => [
+                'form' => \skeeks\modules\cms\form2\blocks\FormSource::class,
+            ],
+        ],
+    ],
 ];

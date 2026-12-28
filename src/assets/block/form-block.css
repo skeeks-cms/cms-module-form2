@@ -1,0 +1,16 @@
+.sx-form2-sent:not(:empty),
+.sx-form2-error:not(:empty) {
+    margin-top: 1rem;
+    padding: .75rem 1rem;
+    border-radius: .25rem;
+}
+
+.sx-form2-sent:not(:empty) {
+    color: #14532d;
+    background: #dcfce7;
+}
+
+.sx-form2-error:not(:empty) {
+    color: #7f1d1d;
+    background: #fee2e2;
+}
