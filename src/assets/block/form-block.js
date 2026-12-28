@@ -31,7 +31,7 @@
             failed.textContent = bad;
         }
 
-        /** Ошибки полей, у которых нет своей проверки в браузере (файл): рядом с полем их никто не покажет. Путь к файлу на сервере посетителю не нужен. */
+        /** Ошибки полей, у которых нет своей проверки в браузере (файл): рядом с полем их никто не покажет. */
         function unplaced(data) {
             var known = ($(form).data('yiiActiveForm') || {}).attributes || [], errors = data && data.validation || {};
             return Object.keys(errors).filter(function (id) {
@@ -39,7 +39,7 @@
                     return attribute.id === id;
                 });
             }).map(function (id) {
-                return String(errors[id][0]).replace(/«[^»]*[\\/]/g, '«').replace(/\.$/, '');
+                return String(errors[id][0]).replace(/\.$/, '');
             });
         }
 
@@ -62,17 +62,8 @@
             });
         }
 
-        // Ответа ещё нет. Повторную отправку общий скрипт обрывает сам, но сообщает об этом как о сбое связи, поэтому сюда она доходить не должна.
-        var busy = false;
-        form.addEventListener('submit', function (e) {
-            if (busy) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-            }
-        }, true);
-        // Именно эта отправка уходит на сервер: защита к этому времени уже дождалась метки. Событие start здесь не годится: сразу после ответа его не бывает.
+        // Именно эта отправка уходит на сервер: защита (form2-protection.js) к этому времени уже дождалась метки и остановила повторную. Событие start здесь не годится: сразу после ответа его не бывает.
         $(form).on('submit', function () {
-            busy = true;
             say('', '');
             // Обычные всплывающие сообщения здесь лишние: ответ стоит в самой форме.
             submit.AjaxQueryHandler.set('allowResponseSuccessMessage', false);
@@ -80,12 +71,10 @@
             submit.AjaxQueryHandler.set('ajaxExecuteErrorAllowMessage', false);
         });
         submit.on('success', function (e, response) {
-            busy = false;
             clear();
             say(response.message, '');
         });
         submit.on('error', function (e, response) {
-            busy = false;
             // Без data — не ответ сервера, а сбой связи: его текст написан для разработчика.
             say('', response.data === undefined ? failed.getAttribute('data-offline') : [response.message].concat(unplaced(response.data)).join('. '));
             var wrong = form.querySelector('[aria-invalid="true"]');

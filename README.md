@@ -133,6 +133,10 @@ notifications take the site of the form.
   retry returns the result of the first request without a second submission,
   letter or deal; parallel requests are resolved by the unique index. After a
   success the browser takes a new stamp, so the visitor can send the form again.
+- While a request is on its way the script stops the next submission of the same
+  form in the browser, for every template: the core would cancel it and report
+  a failure the visitor should not see. The form is free again after any answer,
+  a lost connection included.
 - Bot checks are pluggable (`protection\BotCheckInterface`): `issue()` /
   `verify()` on the server and a browser solver
   `sx.Form2Protection.solvers[type]`. Built in: `PowBotCheck`, a small SHA-256

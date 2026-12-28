@@ -8,6 +8,9 @@
  *
  * Solvers of check types: sx.Form2Protection.solvers[type](check) → Promise of the answer. Built in: `pow`.
  *
+ * While a submission is on its way to the server the next one is stopped here: the ajax submit of the core cancels the
+ * second request by itself, but reports it as a failure of the first one.
+ *
  * After a submission the event `form2Conversion` is triggered only for a new submission the server accepted —
  * use it for analytics goals instead of `ajaxFormSuccessSubmited`:
  *
@@ -191,9 +194,31 @@
             }, {passive: true});
         });
 
+        // The requests that are on their way. Counted by the request itself, not by the submit event: a handler of the
+        // project may cancel the sending, and any answer or failure (`done`, `fail`) frees the form before the handlers
+        // of the view run. The query object appears on DOM ready, just before this function.
+        var sending = 0;
+        $(function () {
+            var query = ajaxSubmit.AjaxQuery;
+            if (!query) {
+                return;
+            }
+            query.on('beforeExecute', function () {
+                sending++;
+            });
+            query.on('done fail', function () {
+                sending = Math.max(0, sending - 1);
+            });
+        });
+
         // Runs before the jQuery handlers of the form: holds the sending until the answer is ready.
         form.addEventListener('submit', function (e) {
             if (resubmitting) {
+                return;
+            }
+            if (sending) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
                 return;
             }
             if (field().value && isFresh()) {
